@@ -5,4 +5,5 @@ flask-cors
 mysqlclient
 pycryptodome
 cassandra-driver
+celery[redis]
 

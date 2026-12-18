@@ -10,7 +10,8 @@
     <div class="modal-window">
       <div class="header">Adding new tag</div>
       <div class="body">
-        <form class="login-form">
+        <form class="dialog-form">
+          <div class="dialog-fields">
           <div class="form-group">
             <label>Tag name</label>
             <input
@@ -69,7 +70,7 @@
               class="form-control form-control-lg"
               v-model="attribute"
             />
-            <button class="btn btn-danger" @click="addAttribute">Add attribute</button>
+            <button type="button" class="btn btn-danger" @click="addAttribute">Add attribute</button>
           </div>
           <div class="form-group">
             <label>Added attributes</label><br/>
@@ -77,11 +78,12 @@
                 {{a}} <a href="#" @click="removeAttribute(e, a)">X</a>
             </span>
           </div>
-          <div class="form-group" style="margin-top: 10px">
-            <button @click="save" class="btn btn-dark btn-lg btn-block save">
+          </div>
+          <div class="dialog-actions">
+            <button type="button" @click="save" class="btn btn-dark btn-lg save">
               Add tag
             </button>
-            <button @click="cancel" class="btn btn-dark btn-lg btn-block close">
+            <button type="button" @click="cancel" class="btn btn-dark btn-lg close">
               Cancel
             </button>
           </div>
@@ -186,46 +188,75 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
   background-color: rgba(0, 0, 0, 0.5);
   transition: opacity 0.3s ease;
 }
 
 .modal-window {
-  border: rgb(169, 255, 202);
-  background-color: white;
-  position: fixed;
-  width: 500px;
-  height: 600px;
-  top: 50%;
-  left: 50%;
-  margin-top: -250px;
-  margin-left: -250px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  max-height: calc(100vh - 32px);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
   z-index: 100;
 }
 
 .header {
-  height: 30px;
-  width: 100%;
-  background-color: rgb(143, 150, 150);
-  text-align: center;
-  font-weight: bold;
+  flex: 0 0 auto;
+  height: auto;
+  padding: 14px 20px;
+  background: var(--marine);
+  color: var(--paper);
+  text-align: left;
+  font-size: 15px;
+  font-weight: 750;
 }
 
 .body {
-  font-weight: bolder;
-  color: black;
-  text-align: center;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--ink);
+  text-align: left;
 }
 
-.close {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
+.dialog-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0 !important;
+  background: var(--paper) !important;
+  box-shadow: none !important;
 }
 
-.save {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
+.dialog-fields { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 4px; }
+.dialog-fields .form-group { margin-bottom: 13px; }
+.dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px 18px; border-top: 1px solid var(--line); background: var(--paper); }
+.dialog-actions .btn { position: static !important; width: 100%; min-width: 0; margin: 0; white-space: normal; }
+
+@media (max-width: 480px) {
+  .modal-mask { align-items: flex-end; padding: 8px; }
+  .modal-window { width: 100%; max-height: calc(100vh - 16px); }
+  .dialog-fields { padding: 15px 15px 4px; }
+  .dialog-actions { padding: 12px 15px 15px; }
 }
 </style>

@@ -1,74 +1,62 @@
 <template>
   <div class="main_content">
     <div class="data">
-      <div style="font-weight: bold; text-align: center">
-        Data explorer
-      </div>
-      <form class="data-options-form">
-          <div class="form-group" style="width: 30%; float:left; margin-right: 20px;">
+      <div class="page-heading"><div><span class="eyebrow">ANALYTICS</span><h1>Data explorer</h1><p>Explore tag readings and their distribution.</p></div></div>
+      <form class="data-options-form" @submit.prevent="showData">
+          <div class="form-group">
             <label>Start time</label>
             <input
               type="datetime-local"
               class="form-control form-control-lg"
+              required
               v-model="start"
             />
           </div>
-          <div class="form-group" style="width: 30%; float:left; margin-right: 20px;">
+          <div class="form-group">
             <label>End time</label>
             <input
               type="datetime-local"
               class="form-control form-control-lg"
+              required
               v-model="end"
             />
           </div>
-          <div class="form-group" style="width: 30%; float:left; margin-right: 20px;">
+          <div class="form-group tag-field">
             <label>Tag name</label>
             <input
               type="text"
               class="form-control form-control-lg"
+              required
               v-model="tag"
               @keyup="getSensor"
             />
-            <ul style="list-style-type: none;">
+            <ul v-if="sensors.length" class="tag-suggestions">
               <li 
-                v-for="(sensor, index) in sensors" 
-                :key="index" 
-                @click="selectTag(sensor.tag)"
-                :class="{ 'highlighted': index === highlightedIndex }"
+                v-for="sensor in sensors"
+                :key="sensor.tag"
               >
-                <span @click="selectTag(sensor.tag)" class="badge rounded-pill bg-danger">{{ sensor.tag }}</span>
+                <button type="button" @click="selectTag(sensor.tag)" class="tag-suggestion">{{ sensor.tag }}</button>
               </li>
             </ul>
           </div>
           
-          <div class="form-group" style="margin-top: 10px">
-            <button @click="showData" class="btn btn-danger btn-lg btn-block">
+          <div class="form-group">
+            <button type="submit" class="btn btn-marine btn-lg btn-block">
               Show data
             </button>
           </div>
         </form>
         <div v-if="chartData.length > 1">
-          <div style="width: 45%; float:left; margin-right: 20px;">
-            <GChart
-              type="LineChart"
-              :data="chartData"
-              :options="chartOptions"
-              :height="400" 
-            />
-          </div>
-          <div style="width: 45%; float:left; margin-right: 20px;">
-            <GChart
-              type="Histogram"
-              :data="histogramData"
-              :options="histChartOptions"
-              :height="400" 
-            />
-          </div>
-          <div>
-            <p class="summary_title" style="font-weight: bold;">
-              Summary statistics
-            </p>
-            <table class="table table-striped">
+          <div class="chart-grid">
+            <section class="panel chart-panel">
+              <ChartCanvas :rows="chartData" title="Measurements over time" y-label="Tag values" />
+            </section>
+            <section class="panel chart-panel">
+              <ChartCanvas :rows="histogramData" kind="histogram" title="Value distribution" />
+            </section>
+            <section class="panel summary-panel">
+            <p class="section-title">Summary statistics</p>
+            <table class="table">
               <thead>
                 <tr>
                   <th>Statistic</th>
@@ -98,10 +86,11 @@
                 </tr>
               </tbody>
             </table>
+          </section>
           </div>
         </div>
         <div v-if="chartData.length <= 1">
-          <p style="font-weight: bold; font-size: 20px;">No data available for the selected period and tag</p>
+          <p class="empty-state">Choose a tag and time range, then show data to view measurements.</p>
         </div>
     </div>
   </div>
@@ -109,7 +98,7 @@
 
 <script>
 import axios from "axios";
-import { GChart } from 'vue-google-charts';
+import ChartCanvas from "../components/ChartCanvas.vue";
 export default {
   name: "DataExplorer",
   data() {
@@ -117,6 +106,7 @@ export default {
       loaded: true,
       data: [],
       sensors: [],
+      tag: "",
       start: null,
       end: null,
       min: 0,
@@ -127,24 +117,6 @@ export default {
       n: 0,
       chartData: [['Date', 'Measurement']],
       histogramData: [['Measurement']],
-      chartOptions: {
-        height: 400,
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y',
-        },
-        vAxis: {
-          title: 'Tag values',
-        },
-        legend: { position: 'bottom' },
-      },
-      histChartOptions: {
-        height: 400,
-        title: 'Distribution of values over time',
-        legend: { position: 'none' },
-        histogram: { bucketSize: 1 },
-        vAxis: { title: 'Count' }
-      }
     };
   },
   methods: {
@@ -193,7 +165,7 @@ export default {
         return ""
       }      
     },
-    showData(e) {
+    showData() {
       var start = new Date(this.start);
       var end = new Date(this.end)
       const data = {tag: this.tag, start: this.format_date(start), end: this.format_date(end)}
@@ -227,36 +199,33 @@ export default {
               this.n += 1  
             }
 
-            this.mean = this.sum / this.n;
+            this.mean = this.n ? this.sum / this.n : 0;
 
             for (i = 0; i < this.data.length; i++) {
               this.std += (this.data[i]["value"] - this.mean) * (this.data[i]["value"] - this.mean)
             }
-            this.std = this.std / this.n
-            this.std = Math.sqrt(this.std)
+            this.std = this.n ? Math.sqrt(this.std / this.n) : 0;
+            if (!this.n) {
+              this.min = 0;
+              this.max = 0;
+            }
         });
-      e.preventDefault();
-    },},
-  components: {
-    GChart
+    },
+    toLocalInputValue(date) {
+      const pad = (value) => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    },
   },
-  mounted() {},
+  components: { ChartCanvas },
+  mounted() {
+    const end = new Date();
+    const start = new Date(end.getTime() - 6 * 60 * 60 * 1000);
+    this.start = this.toLocalInputValue(start);
+    this.end = this.toLocalInputValue(end);
+  },
 };
 </script>
 
 <style scoped>
-.data {
-  width: 100%;
-  height: 100%;
-  float: right;
-  display: inline;
-  margin-left: 0px;
-  margin-right: 0px;
-}
-
-.summary_title {
-  color:darkgray;
-  width: 50%;
-  margin-left: 25%;
-}
+.data { width: 100%; }
 </style>

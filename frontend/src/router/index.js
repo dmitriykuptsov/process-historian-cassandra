@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Sensors from "../views/Sensors.vue";
 import Data from "../views/Data.vue";
+import Analytics from "../views/Analytics.vue";
 
 const routes = [
   {
@@ -17,6 +18,11 @@ const routes = [
     path: "/data",
     name: "Data",
     component: Data,
+  },
+  {
+    path: "/analytics",
+    name: "Analytics",
+    component: Analytics,
   }
 ];
 

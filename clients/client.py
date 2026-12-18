@@ -46,11 +46,12 @@ class PHClient():
         d = loads(result.text)
         return d["result"]
     
-    def create_tag(self, tag, description, secret, attributes):
+    def create_tag(self, tag, description, secret, attributes, is_public_read=0):
         result = self.session.post(self.url + "/api/add_sensor/", 
                     json={"tag": tag, 
                           "description": description, 
                           "secret": secret, 
+                          "is_public_read": is_public_read,
                           "attributes": attributes}, 
                     headers={"Accept": "application/json",
                             "Authorization": "Bearer " + self.token})

@@ -19,10 +19,14 @@
         v-on:save="hideEditTag"
         v-on:cancel="hideEditTag"
       />
-      <Filter v-on:filter="filterTable" v-bind:filterVal="filter" />
-      <div style="font-weight: bold; text-align: center">Your tags</div>
-      <div>
-        <button class="btn btn-danger" @click="addNewTag">Add tag</button>
+      <div class="page-heading">
+        <div><span class="eyebrow">MANAGEMENT</span><h1 class="sensor-heading">Your tags</h1><p>Manage sensor tags, sharing, and ingestion settings.</p></div>
+      </div>
+      <section class="sensor-card">
+        <div class="sensor-toolbar">
+          <Filter v-on:filter="filterTable" v-bind:filterVal="filter" />
+          <button class="btn btn-marine" @click="addNewTag">Add tag</button>
+        </div>
         <Paginator
           v-bind:count="totalTags"
           v-bind:ipp="ipp"
@@ -30,7 +34,8 @@
           v-on:page-click="changePage"
           v-bind:autoMargin="true"
         />
-        <table class="table table-striped">
+        <div class="sensor-table-wrap">
+          <table class="table table-striped">
           <thead>
             <tr>
               <th scope="col">#</th>
@@ -86,8 +91,9 @@
               </td>
             </tr>
           </tbody>
-        </table>
-      </div>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -214,12 +220,5 @@ export default {
 </script>
 
 <style scoped>
-.sensors {
-  width: 100%;
-  height: 100%;
-  float: left;
-  display: block;
-  margin-left: 0px;
-  margin-right: 0px;
-}
+.sensors { width: 100%; }
 </style>

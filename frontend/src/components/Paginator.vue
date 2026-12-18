@@ -189,12 +189,12 @@ export default {
 }
 
 .active {
-  background-color: #180e49 !important;
-  color: #fff9a4;
+  background-color: #842b35 !important;
+  color: #fffdf6;
 }
 
 .paginator-btn {
-  background-color: #372d69;
+  background-color: #173f48;
   width: 60px;
   margin-right: 5px;
   border-style: none !important;

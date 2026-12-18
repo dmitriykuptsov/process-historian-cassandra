@@ -6,7 +6,13 @@ import os
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # Define the database 
-SQLALCHEMY_DATABASE_URI = "mysql://ph:password@127.0.0.1/ph"
+MYSQL_HOST = os.environ.get("MYSQL_HOST", "127.0.0.1")
+MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "ph")
+MYSQL_USER = os.environ.get("MYSQL_USER", "ph")
+MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "password")
+SQLALCHEMY_DATABASE_URI = (
+    f"mysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}/{MYSQL_DATABASE}"
+)
 
 DATABASE_CONNECT_OPTIONS = {}
 
@@ -36,5 +42,5 @@ SERVER_NONCE = "udOtJatnaweedlyhoicHubjabmywuShrakkanacDekveClukDas;shrardAnusAj
 JWT_VALIDITY_IN_DAYS = 30
 
 # Cassandra configuration
-CASSANDRA_NODES = ["127.0.0.1"]
-CASSANDRA_KEYSPACE = "ph"
+CASSANDRA_NODES = os.environ.get("CASSANDRA_NODES", "127.0.0.1").split(",")
+CASSANDRA_KEYSPACE = os.environ.get("CASSANDRA_KEYSPACE", "ph")

@@ -124,7 +124,9 @@ def update_password():
     
     password = data.get("password", "")
     username = data.get("username", "")
-    
+
+    if username != get_subject(request, config):
+        return jsonify({"auth_fail": False, "result": False, "reason": "Permission denied"})
 
     user = db.session.query(Users).filter(db.and_(Users.username == username)).first()
     

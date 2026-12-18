@@ -1,51 +1,45 @@
 <template>
-  <div class="main" style="background-color: cadetblue;">
+  <div class="main">
     <div v-if="isAuthenticated">
       <header>
-        <div class="title">
-          <span id="caption-text">Time-series storage and analytics service by StrangeBit</span>
+        <div class="title brand-lockup">
+          <span class="brand-mark" aria-hidden="true">PH</span><span><strong>Process<span class="brand-accent">Historian</span></strong><small>Time-series analytics</small></span>
         </div>
         <EditUser
           v-if="showEditUser"
           v-on:save="hideEditUser"
           v-on:cancel="hideEditUser"
         />
-        <div class="menu_container">
+        <nav class="menu_container" aria-label="Main navigation">
           <div class="menu">
             <div id="nav">
-              <router-link to="/sensors" class="nav-btn" @click="setActive('sensors')" v-bind:class="
-                menuItemsActive['sensors'] ? 'selected-menu-item' : ''
-              ">Sensors</router-link>
-              <router-link to="/data" class="nav-btn" @click="setActive('data')" v-bind:class="
-                menuItemsActive['data'] ? 'selected-menu-item' : ''
-              ">Data explorer</router-link>
-              <button class="btn btn-danger" style="margin-right: 20px;">
-                <a href="#" @click="callEditUser()" >Edit user</a>
-              </button>
-              <button id="exit-btn">
-                <a href="#" @click="logout()">Logout</a>
-              </button>
+              <router-link to="/sensors" class="nav-btn" @click="setActive('sensors')" :class="menuItemsActive['sensors'] ? 'selected-menu-item' : ''">Sensors</router-link>
+              <router-link to="/data" class="nav-btn" @click="setActive('data')" :class="menuItemsActive['data'] ? 'selected-menu-item' : ''">Data explorer</router-link>
+              <router-link to="/analytics" class="nav-btn" @click="setActive('analytics')" :class="menuItemsActive['analytics'] ? 'selected-menu-item' : ''">Analytics</router-link>
+              <button type="button" @click="callEditUser()">Edit user</button>
+              <button id="exit-btn" type="button" @click="logout()">Logout</button>
             </div>
           </div>
-        </div>
+        </nav>
       </header>
-      <div class="main_content_container">
-        <div class="main_content"></div>
-      </div>
-      <footer></footer>
-
       <router-view></router-view>
     </div>
-    <div v-if="!isAuthenticated" style="background-color: lightblue;">
-      <img class="strangebit" src="@/assets/distributed-database.png" alt="Database" style="z-index: 10000;"/>
+    <div v-if="!isAuthenticated">
+      <img class="strangebit" src="@/assets/distributed-database.png" alt="Process Historian database icon" />
       <Login />
       
       <div class="demo" id="demo">
+        <section class="panel demo-example">
+        <p class="section-title">Start collecting measurements</p>
         <pre><code>
+        import os
+        from datetime import datetime, UTC
+        import random
+        from client import PHClient
+
         # Python client usage example
-        client = PHClient("https://process-historian.strangebit.io/")
-        # Open the connection and authenticate
-        client.open("admin", "password")
+        client = PHClient("http://localhost:8080")
+        client.open(os.environ["PH_USERNAME"], os.environ["PH_PASSWORD"])
         data = []
         # Add data points
         current_datetime = datetime.now(UTC)
@@ -55,9 +49,10 @@
           "value": value
         })
         # Store the data in the cloud
-        client.add_data_batch("demo_temperature_tag", data, "master-secret")
+        client.add_data_batch("demo_temperature_tag", data, os.environ["PH_SENSOR_SECRET"])
 
         </code></pre>
+        </section>
         <p class="demo_title">
           Demo temperature reading from the internal sensor of NanoPi R2S
           Tag: demo_temperature_tag, start time: {{format_date(start)}}, end time: {{format_date(end)}} UTC
@@ -66,26 +61,22 @@
           Summary statistics: Mean={{Math.round(mean*10)/10}}, max={{Math.round(max*10)/10}}, min={{Math.round(min*10)/10}}
         </p-->
         
-        <div v-if="chartData.length > 1">
-          <GChart
-            type="LineChart"
-            :data="chartData"
-            :options="chartOptions"
-          />
-        </div>
+        <section v-if="chartData.length > 1" class="panel">
+          <ChartCanvas :rows="chartData" title="Temperature sensor · live readings" y-label="Temperature, °C" />
+        </section>
         
         <div v-if="chartData.length <= 1">
-          <p style="font-weight: bold; font-size: 20px;">No data available for the selected period and tag</p>
+          <p class="empty-state">No demo readings are available right now.</p>
         </div>
-        <div>
+        <section class="panel summary-panel">
           <p class="summary_title" style="font-weight: bold;">
             Last alerts
           </p>
           <span v-for="a in alerts" v-bind:key="a" class="badge rounded-pill bg-danger">
             Time: {{ format_date(new Date(a.timestamp)) }} Type: {{a.type}} Critical value: {{a.comment}}
           </span>
-        </div>
-        <div style="background-color: #f4f4f4;">
+        </section>
+        <section class="panel summary-panel">
           <p class="summary_title" style="font-weight: bold;">
             Summary statistics
           </p>
@@ -119,47 +110,29 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <p class="demo_title">
           CPU usage of NanoPi R2S
         </p>
-        <div v-if="chartDataCpu.length > 1">
-          <GChart
-            type="LineChart"
-            :data="chartDataCpu"
-            :options="chartOptionsCpu"
-          />
-        </div>
+        <section v-if="chartDataCpu.length > 1" class="panel">
+          <ChartCanvas :rows="chartDataCpu" title="CPU usage" y-label="CPU, %" />
+        </section>
         <p class="demo_title">
           Ambient temperature, humidity, pressure
         </p>
-        <div v-if="chartDataTemp.length > 1">
-          <GChart
-            type="LineChart"
-            :data="chartDataTemp"
-            :options="chartOptionsTemp"
-          />
-        </div>
-        <div v-if="chartDataHumidity.length > 1">
-          <GChart
-            type="LineChart"
-            :data="chartDataHumidity"
-            :options="chartOptionsHumidity"
-          />
-        </div>
-        <div v-if="chartDataPressure.length > 1">
-          <GChart
-            type="LineChart"
-            :data="chartDataPressure"
-            :options="chartOptionsPressure"
-          />
-        </div>
+        <section v-if="chartDataTemp.length > 1" class="panel">
+          <ChartCanvas :rows="chartDataTemp" title="Ambient temperature" y-label="Temperature, °C" />
+        </section>
+        <section v-if="chartDataHumidity.length > 1" class="panel">
+          <ChartCanvas :rows="chartDataHumidity" title="Ambient humidity" y-label="Humidity, %" />
+        </section>
+        <section v-if="chartDataPressure.length > 1" class="panel">
+          <ChartCanvas :rows="chartDataPressure" title="Ambient pressure" y-label="Pressure, hPa" />
+        </section>
       </div>
-      <div style="position: absolute; top: 10px; left: 10px; font-weight: bold; font-size: 12px;">
-        Powered by StrangeBit company
-      </div>
-      <div style="position: absolute; top: 30px; left: 10px; font-weight: bold; font-size: 12px;">
-        <a href="https://github.com/dmitriykuptsov/process-historian-cassandra"><img src="@/assets/github.png" height="40"/></a>
+      <div class="public-footer">
+        <span>Powered by StrangeBit</span>
+        <a class="github-link" href="https://github.com/dmitriykuptsov/process-historian-cassandra" target="_blank" rel="noopener noreferrer"><img src="@/assets/github.png" alt="" />Project on GitHub</a>
       </div>
     </div>
   </div>
@@ -168,7 +141,7 @@
 <script>
 import axios from "axios";
 import Login from "@/views/Login.vue";
-import { GChart } from 'vue-google-charts';
+import ChartCanvas from "@/components/ChartCanvas.vue";
 import EditUser from "./components/EditUser.vue";
 
 export default {
@@ -193,72 +166,7 @@ export default {
       chartDataTemp: [['Date', 'Value']],
       chartDataPressure: [['Date', 'Value']],
       chartDataHumidity: [['Date', 'Value']],
-      chartOptions: {
-        title: 'Temperature sensor demo real-time data',
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y', // Example date format
-        },
-        vAxis: {
-          title: 'Temperature, Celcius',
-        },
-        legend: { position: 'bottom' },
-        colors: ['#a61c07'],
-        backgroundColor: '#f1f2c2'
-      },
       chartDataCpu: [['Date', 'Value']],
-      chartOptionsCpu: {
-        title: 'CPU usage real-time data',
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y', // Example date format
-        },
-        vAxis: {
-          title: 'CPU, %',
-        },
-        legend: { position: 'bottom' },
-        colors: ['#a61c07'],
-        backgroundColor: '#f1f2c2'
-      },
-      chartOptionsTemp: {
-        title: 'Ambient temperature, Celcius',
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y', // Example date format
-        },
-        vAxis: {
-          title: 'Ambient temperature, Celcius',
-        },
-        legend: { position: 'bottom' },
-        colors: ['#a61c07'],
-        backgroundColor: '#f1f2c2'
-      },
-      chartOptionsHumidity: {
-        title: 'Ambient humidity, %',
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y', // Example date format
-        },
-        vAxis: {
-          title: 'Ambient humidity, %',
-        },
-        legend: { position: 'bottom' },
-        colors: ['#a61c07'],
-        backgroundColor: '#f1f2c2'
-      },
-      chartOptionsPressure: {
-        title: 'Ambient pressure, hPa',
-        hAxis: {
-          title: 'Date',
-          format: 'MMM d, y', // Example date format
-        },
-        vAxis: {
-          title: 'Ambient pressure, hPa',
-        },
-        legend: { position: 'bottom' },
-        colors: ['#a61c07'],
-        backgroundColor: '#f1f2c2'
-      }
     };
   },
   methods: {
@@ -479,11 +387,14 @@ export default {
     setActive(item) {
       this.menuItemsActive["sensors"] = false;
       this.menuItemsActive["data"] = false;
+      this.menuItemsActive["analytics"] = false;
       this.menuItemsActive[item] = true;
     },
     initializeSelectedMenu() {
-      this.menuItemsActive["sensors"] = true;
-      this.menuItemsActive["data"] = false;
+      const route = this.$route.path;
+      this.menuItemsActive["sensors"] = route === "/sensors" || route === "/";
+      this.menuItemsActive["data"] = route === "/data";
+      this.menuItemsActive["analytics"] = route === "/analytics";
     },
   },
   mounted() {
@@ -496,197 +407,17 @@ export default {
     this.pollAuthData();
     this.pollDemoTagData();
     this.getDemoTagDataCpu();
-    this.$router.push("/sensors");
+    if (this.$route.path === "/") this.$router.replace("/sensors");
     this.initializeSelectedMenu();
   },
   components: {
     Login,
-    GChart,
+    ChartCanvas,
     EditUser,
   },
 };
 </script>
 
 <style scoped>
-.main {
-  background-color: black;
-}
-
-@media (min-width: 768px) {
-  pre {
-      width: 100%;
-      margin-left: 10px;
-      font-size: 19px;
-      background-color: #f4f4f4;
-      color: darkgreen;
-      border: 1px solid #ccc;
-      font-weight: bold;
-      padding: 10px;
-      border-radius: 20px;
-      overflow-x: auto; 
-      z-index: -100;
-  }
-
-  code {
-      font-size: 16px;
-      font-weight: bold;
-      color: darkgreen;
-      font-family: "Courier New", Courier, monospace;
-  }
-}
-
-@media (max-width: 768px) {
-  pre {
-      /*position: absolute;*/
-      /*bottom: 300px;*/
-      width: 100%;
-      margin-left: 10px;
-      font-size: 19px;
-      background-color: #f4f4f4;
-      color: darkgreen;
-      border: 1px solid #ccc;
-      font-weight: bold;
-      padding: 10px;
-      border-radius: 20px;
-      overflow-x: auto; 
-      z-index: -100;
-  }
-
-  code {
-      font-size: 16px;
-      font-weight: bold;
-      color: darkgreen;
-      font-family: "Courier New", Courier, monospace;
-  }
-}
-.strangebit {
-  position: absolute;
-  left: 45%;
-  top: 50px;
-}
-
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  width: 100%;
-}
-
-.demo_title {
-  color:darkgray;
-  width: 50%;
-  margin-left: 25%;
-}
-
-.demo {
-  position: absolute;
-  top: 600px;
-  width: 80%;
-  margin-left: 10%;
-}
-
-#nav {
-  padding: 25px 30px;
-  margin: 0 auto;
-}
-
-#nav a {
-  font-weight: bold;
-  color: #ffffff;
-  /* min-height: 75px; */
-  font-family: "Dazzed", sans-serif;
-  /* align-items: center; */
-  text-decoration: none;
-  margin: 0 1px;
-}
-
-#caption-text {
-  font-size: 18px;
-}
-
-#logo {
-  position: absolute;
-  bottom: 20px;
-  margin-left: 20px;
-}
-
-#logo_top {
-  position: absolute;
-  display: block;
-  margin-left: 3.4%;
-}
-
-.nav-btn {
-  display: inline-block;
-  height: 35px;
-  max-width: 100%;
-  align-items: center;
-  line-height: 2.28571em;
-  vertical-align: middle;
-  padding: 0 6px;
-}
-
-.nav-btn:hover {
-  color: rgb(255, 255, 255);
-  box-shadow: transparent 0px 0px 0px 2px;
-  background-color: rgba(120, 119, 125, 0.6);
-  transition: background 0.1s ease-out 0s,
-    box-shadow 0.15s cubic-bezier(0.47, 0.03, 0.49, 1.38) 0s;
-  border-radius: 3px;
-}
-
-.nav-btn:focus {
-  background-color: rgba(106, 103, 121, 0.6);
-  border-radius: 3px;
-}
-
-#exit-btn {
-  background-color: rgb(79, 67, 140);
-  border-style: none;
-  border-radius: 3px;
-  display: inline-flex;
-  height: 35px;
-  max-width: 100%;
-  align-items: center;
-  line-height: 2.28571em;
-  vertical-align: middle;
-  padding: 0 6px;
-}
-
-#exit-btn:hover {
-  background-color: rgba(79, 67, 140, 0.8);
-  box-shadow: transparent 0px 0px 0px 2px;
-  transition: background 0.1s ease-out 0s,
-    box-shadow 0.15s cubic-bezier(0.47, 0.03, 0.49, 1.38) 0s;
-  border-radius: 3px;
-}
-
-#exit-btn:focus {
-  background-color: inherit;
-}
-
-.title {
-  width: 100%;
-  display: block;
-  position: fixed;
-  top: 0%;
-  z-index: 1;
-  text-align: center;
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: #2c3e50;
-  font-weight: bold;
-}
-
-.selected-menu-item {
-  color: rgb(255, 255, 255);
-  box-shadow: transparent 0px 0px 0px 2px;
-  background-color: rgba(120, 119, 125, 0.6);
-  transition: background 0.1s ease-out 0s,
-    box-shadow 0.15s cubic-bezier(0.47, 0.03, 0.49, 1.38) 0s;
-  border-radius: 3px;
-}
+.main { min-height: 100vh; }
 </style>

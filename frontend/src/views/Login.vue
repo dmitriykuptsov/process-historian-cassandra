@@ -1,9 +1,9 @@
 <template>
-  <div class="login-main" style="background-color: #f1f2c2;">  
-    <div class="login-div" style="background-color: #f1f2c2;">
-      <div class="login-text" style="left: -50%; top: 0%; position: relative;">
+  <div class="login-main">
+    <div class="login-div">
+      <div class="login-text">
         <h3>
-          Time-series storage and analytics service
+          <span class="login-brand">Process<span class="brand-accent">Historian</span></span> storage and analytics service
         </h3>
       </div>
       <OkModal
@@ -12,7 +12,7 @@
         v-if="showDsModal"
         v-on:confirm="closeOkModal"
       />
-      <form class="login-form" style="background-color: #f1f2c2;">
+      <form class="login-form">
         <div class="form-group">
           <label>Username</label>
           <div class="input-group input-group-lg">
@@ -22,7 +22,9 @@
               </span>
             </div>
             <input
-              type="username"
+              type="text"
+              autocomplete="username"
+              required
               class="form-control form-control-lg"
               v-model="username"
             />
@@ -38,13 +40,15 @@
             </div>
             <input
               type="password"
+              autocomplete="current-password"
+              required
               class="form-control form-control-lg"
               v-model="password"
             />
           </div>
         </div>
         <div class="form-group" style="margin-top: 10px">
-          <button @click="login" class="btn btn-dark btn-lg btn-block btn-add">
+          <button @click="login" class="btn btn-marine btn-lg btn-block">
             <BootstrapIcon icon="arrow-right-square" size="1x" />
             Login
           </button>
@@ -105,74 +109,8 @@ export default {
 </script>
 
 <style scoped>
-h3 {
-  color: #372d69;
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  .login-div {
-    position: absolute;
-
-    width: 450px;
-    height: 300px;
-
-    /* Center form on page horizontally & vertically */
-    top: 300px;
-    left: 50%;
-    margin-top: -150px;
-    margin-left: -225px;
-  }
-
-  .login-form {
-    width: 450px;
-    height: 300px;
-
-    background: white;
-    border-radius: 10px;
-
-    margin: 0;
-    padding: 0;
-  }
-
-  .login-text {
-    margin: 10% auto;
-    width: 900px;
-  }
-}
-
-@media (max-width: 768px) {
-  .login-text {
-    margin-left: 50%;
-    margin-top: 10%;
-    width: 100%;
-  }
-
-  .login-div {
-    position: absolute;
-
-    width: 100%;
-    height: 100%;
-
-    /* Center form on page horizontally & vertically */
-    top: 450px;
-    margin-top: -300px;
-  }
-
-  .login-form {
-    width: 100%;
-    height: 100%;
-
-    background: white;
-    border-radius: 10px;
-
-    margin: 0;
-    padding: 0;
-  }
-}
-
-.login-main {
-  background-color: cadetblue;
-}
-
+h3 { color: #18363d; text-align: center; }
+.login-brand { color: var(--ink); }
+.brand-accent { color: var(--red); }
+.login-text p { margin: 7px 0 0; color: #718083; text-align: center; font-size: 13px; }
 </style>

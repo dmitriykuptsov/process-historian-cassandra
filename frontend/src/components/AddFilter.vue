@@ -10,7 +10,8 @@
     <div class="modal-window">
       <div class="header">Add filter to tag</div>
       <div class="body">
-        <form class="login-form">
+        <form class="dialog-form">
+          <div class="dialog-fields">
           <div class="form-group">
             <label>Tag name</label>
             <input
@@ -44,11 +45,12 @@
               v-model="threshold"
             />
           </div>
-          <div class="form-group" style="margin-top: 10px">
-            <button @click="save" class="btn btn-dark btn-lg btn-block save">
+          </div>
+          <div class="dialog-actions">
+            <button type="button" @click="save" class="btn btn-marine btn-lg">
               Update filter
             </button>
-            <button @click="cancel" class="btn btn-dark btn-lg btn-block close">
+            <button type="button" @click="cancel" class="btn btn-marine btn-lg">
               Cancel
             </button>
           </div>
@@ -144,55 +146,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-.modal-mask {
-  position: fixed;
-  z-index: 9998;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  transition: opacity 0.3s ease;
-}
-
-.modal-window {
-  border: rgb(169, 255, 202);
-  background-color: white;
-  position: fixed;
-  width: 600px;
-  height: 600px;
-  top: 50%;
-  left: 50%;
-  margin-top: -250px;
-  margin-left: -250px;
-  z-index: 100;
-}
-
-.header {
-  height: 30px;
-  width: 100%;
-  background-color: rgb(143, 150, 150);
-  text-align: center;
-  font-weight: bold;
-}
-
-.body {
-  font-weight: bolder;
-  color: black;
-  text-align: center;
-}
-
-.close {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-}
-
-.save {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-}
-</style>
